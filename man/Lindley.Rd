@@ -33,16 +33,16 @@ returned, otherwise \eqn{P(X > x)} is returned. Default is TRUE.}
 \item{n}{number of random values to generate.}
 }
 \value{
-dlindley gives the density, plindley gives the distribution 
- function, qlindley gives the quantile function, and rlindley generates
- random  deviates.
+dlindley gives the density, plindley gives the distribution
+function, qlindley gives the quantile function, and rlindley generates
+random  deviates.
 
- The length of the result is determined by n for rlindley, and is the 
- maximum of the lengths of the numerical arguments for the other functions.
+The length of the result is determined by n for rlindley, and is the
+maximum of the lengths of the numerical arguments for the other functions.
 }
 \description{
 Distribution function for the one-parameter Lindley distribution
-  with parameter theta.
+with parameter theta.
 }
 \details{
 Probability density function (PDF)
@@ -75,8 +75,10 @@ dlindley(x, theta = 1.5)
 dlindley(x, theta=0.5, log=TRUE)
 plindley(q, theta = 1.5)
 plindley(q, theta = 0.5, lower.tail = FALSE)
-qlindley(p, theta = 1.5)
-qlindley(p, theta = 0.5)
+if (requireNamespace("lamW", quietly = TRUE)) {
+  qlindley(p, theta = 1.5)
+  qlindley(p, theta = 0.5)
+}
 
 set.seed(123154)
 rlindley(5, theta = 1.5)

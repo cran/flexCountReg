@@ -8,7 +8,15 @@
 \alias{rpLnorm}
 \title{Poisson-Lognormal Distribution}
 \usage{
-dpLnorm(x, mean = 1, sigma = 1, ndraws = 1500, log = FALSE, hdraws = NULL)
+dpLnorm(
+  x,
+  mean = 1,
+  sigma = 1,
+  ndraws = 1500,
+  log = FALSE,
+  hdraws = NULL,
+  engine = c("quadrature", "halton", "poilog")
+)
 
 ppLnorm(
   q,
@@ -16,27 +24,43 @@ ppLnorm(
   sigma = 1,
   ndraws = 1500,
   lower.tail = TRUE,
-  log.p = FALSE
+  log.p = FALSE,
+  engine = c("quadrature", "halton", "poilog")
 )
 
-qpLnorm(p, mean = 1, sigma = 1, ndraws = 1500)
+qpLnorm(
+  p,
+  mean = 1,
+  sigma = 1,
+  ndraws = 1500,
+  engine = c("quadrature", "halton", "poilog")
+)
 
-rpLnorm(n, mean = 1, sigma = 1, ndraws = 1500)
+rpLnorm(n, mean = 1, sigma = 1)
 }
 \arguments{
 \item{x}{numeric value or a vector of values.}
 
-\item{mean}{numeric value or vector of mean values for the distribution (the
-values have to be greater than 0).}
+\item{mean}{numeric value or vector of mean values (not the expected value).
+This is the mean for the Poisson portion of the distribution. Note that
+the mean values have to be greater than 0.}
 
 \item{sigma}{single value or vector of values for the sigma parameter of the
 lognormal distribution (the values have to be greater than 0).}
 
-\item{ndraws}{the number of Halton draws to use for the integration.}
+\item{ndraws}{the number of Halton draws (only with \code{engine = "halton"}).}
 
 \item{log}{logical; if TRUE, probabilities p are given as log(p).}
 
 \item{hdraws}{and optional vector of Halton draws to use for the integration.}
+
+\item{engine}{the numerical method: \code{"quadrature"} (default) computes
+the log-probability by adaptive quadrature over the log of the mixing
+variable, accurate for every count including far tails;
+\code{"halton"} averages the Poisson probabilities over Halton draws
+(the method of flexCountReg 0.1.2 and earlier, kept for
+reproducibility; badly biased far in the tail; the default when
+\code{hdraws} are given), or \code{"poilog"} (the poilog package).}
 
 \item{q}{quantile or a vector of quantiles.}
 
@@ -50,12 +74,12 @@ otherwise, \eqn{P[X>x]}.}
 \item{n}{the number of random numbers to generate.}
 }
 \value{
-dpLnorm gives the density, ppLnorm gives the distribution 
- function, qpLnorm gives the quantile function, and rpLnorm generates
- random  deviates.
+dpLnorm gives the density, ppLnorm gives the distribution
+function, qpLnorm gives the quantile function, and rpLnorm generates
+random  deviates.
 
- The length of the result is determined by n for rpLnorm, and is the 
- maximum of the lengths of the numerical arguments for the other functions.
+The length of the result is determined by n for rpLnorm, and is the
+maximum of the lengths of the numerical arguments for the other functions.
 }
 \description{
 These functions provide density, distribution function, quantile function,
@@ -75,7 +99,7 @@ Distribution.
 
 The compound Probability Mass Function (PMF) for the Poisson-Lognormal
 distribution is:
-\deqn{f(y|\mu,\theta,\alpha)=
+\deqn{f(y|\mu,\sigma)=
   \int_0^\infty \frac{\mu^y x^y e^{-\mu x}}{y!} 
   \frac{exp\left(-\frac{ln^2(x)}{2\sigma^2} \right)}{x\sigma\sqrt{2\pi}}dx}
 
@@ -84,13 +108,21 @@ restriction \eqn{\sigma>0}, and \eqn{y} is a non-negative integer.
 
 The expected value of the distribution is:
 \deqn{E[y]=e^{X\beta+\sigma^2/2} = \mu e^{\sigma^2/2}}
+
+The variance for the distribution is:
+\deqn{V[Y]=E[Y]+\left(e^{\sigma^2}-1\right)E[Y]^2}
+
 Halton draws are used to perform simulation over the lognormal distribution
-to solve the integral.
+to solve the integral if the engine is set to "halton". The poilog package is
+used to solve the integral if the engine is set to "poilog".
 }
 \examples{
 dpLnorm(0, mean=0.75, sigma=2, ndraws=10)
+if (requireNamespace("poilog", quietly = TRUE)) {
+  dpLnorm(0, mean=0.75, sigma=2, engine="poilog")
+}
 ppLnorm(c(0,1,2,3,5,7,9,10), mean=0.75, sigma=2, ndraws=10)
 qpLnorm(c(0.1,0.3,0.5,0.9,0.95), mean=0.75, sigma=2, ndraws=10)
-rpLnorm(30, mean=0.75,  sigma=2, ndraws=10)
+rpLnorm(30, mean=0.75,  sigma=2)
 
 }

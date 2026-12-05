@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Choosing a count distribution</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Choosing a count distribution</h1>
+
+
+
+<p>flexCountReg fits the same regression model with many count
+distributions. This vignette is an overview of how to choose among them:
+which features of the data matter, how to fit and compare candidate
+families on the same rows, which comparisons are valid, and why some
+common shortcuts mislead. For a first complete analysis start with
+<code>vignette(&quot;getting-started&quot;, package = &quot;flexCountReg&quot;)</code>; for
+the diagnostics used here in more depth see
+<code>vignette(&quot;diagnosing-count-models&quot;, package = &quot;flexCountReg&quot;)</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(flexCountReg)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;washington_roads&quot;</span>)</span></code></pre></div>
+<div id="what-to-look-at-before-choosing" class="section level2">
+<h2>What to look at before choosing</h2>
+<p>A distribution is a statement about how counts vary <em>given the
+covariates</em>. The useful questions are:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Question</th>
+<th>Families to consider</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Conditional dispersion</td>
+<td>Given the mean model, is the variance larger or smaller than the
+mean? How does it grow with the mean?</td>
+<td>variance ∝ mean: NB1, PIG1, GP1, HERMITE; ∝ mean²: NB2, PIG2, PIG,
+PLN, NBGE; in between: NBP, PA</td>
+</tr>
+<tr class="even">
+<td>Underdispersion</td>
+<td>Is the variance <em>smaller</em> than the mean?</td>
+<td>COM, GP1/GP2, DW, DPO, HYPERPOIS, GAMMACOUNT</td>
+</tr>
+<tr class="odd">
+<td>Tails</td>
+<td>Are very large counts more frequent than a negative binomial
+allows?</td>
+<td>PLN, PIG, SI, GW, PW</td>
+</tr>
+<tr class="even">
+<td>Zeros</td>
+<td>Are there more zeros than the count distribution predicts
+<em>after</em> fitting it?</td>
+<td>zero-inflated or hurdle models (<code>zero_formula</code>), PL, PLG,
+PLL, PGE, NBGE</td>
+</tr>
+<tr class="odd">
+<td>Exposure</td>
+<td>Were the counts observed over different lengths of time or
+space?</td>
+<td>any family, with an offset
+(<code>vignette(&quot;data-exposure-weights&quot;)</code>)</td>
+</tr>
+<tr class="even">
+<td>Mechanism</td>
+<td>Is there a plausible process, e.g. events in clusters or batches, or
+renewal with regular gaps?</td>
+<td>Polya-Aeppli (PA, clusters), HERMITE (pairs), GAMMACOUNT
+(renewal)</td>
+</tr>
+</tbody>
+</table>
+<p><code>?count_families</code> lists every family with its parameters,
+variance and the features (underreporting, likelihood-ratio tests)
+available for it.</p>
+</div>
+<div id="the-data" class="section level2">
+<h2>The data</h2>
+<p>The <code>washington_roads</code> data contain crashes on 507 road
+segments, each observed in up to three years (1501 rows). We model total
+crashes as a function of traffic volume (<code>lnaadt</code>) and the
+speed-limit indicator <code>speed50</code>, with the logarithm of
+segment length as an offset. The models in this overview treat every row
+as independent; the repeated observations of the same segments are
+modelled in
+<code>vignette(&quot;random-parameters-and-panels&quot;, package = &quot;flexCountReg&quot;)</code>.</p>
+</div>
+<div id="fitting-candidate-families-on-the-same-rows" class="section level2">
+<h2>Fitting candidate families on the same rows</h2>
+<p><code>countreg()</code> takes the distribution as
+<code>family</code>. Gradient-based optimizers
+(<code>method = &quot;BFGS&quot;</code> or <code>&quot;NR&quot;</code>) are usually the
+fastest choice for the closed-form families.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> speed50</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="cf">function</span>(family) {</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="fu">countreg</span>(f, <span class="at">data =</span> washington_roads, <span class="at">family =</span> family, <span class="at">offset =</span> <span class="st">&quot;lnlength&quot;</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>           <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>}</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">Poisson =</span> <span class="fu">fit</span>(<span class="st">&quot;Poisson&quot;</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">NB1 =</span> <span class="fu">fit</span>(<span class="st">&quot;NB1&quot;</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">NB2 =</span> <span class="fu">fit</span>(<span class="st">&quot;NB2&quot;</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">PIG1 =</span> <span class="fu">fit</span>(<span class="st">&quot;PIG1&quot;</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">GP1 =</span> <span class="fu">fit</span>(<span class="st">&quot;GP1&quot;</span>),</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  <span class="at">PA =</span> <span class="fu">fit</span>(<span class="st">&quot;PA&quot;</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  <span class="at">DELAPORTE =</span> <span class="fu">fit</span>(<span class="st">&quot;DELAPORTE&quot;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>)</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">sapply</span>(models, nobs)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt;   Poisson       NB1       NB2      PIG1       GP1        PA DELAPORTE </span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;      1501      1501      1501      1501      1501      1501      1501</span></span></code></pre></div>
+<p>All models use the same rows, so their log-likelihoods are
+comparable. NB1 and NB2 differ in how the extra variance grows with the
+mean; the Polya-Aeppli family <code>PA</code> (a Poisson-Tweedie
+distribution, variance <span class="math inline">\(\mu +
+\phi\mu^{1.5}\)</span>) lies between them, and the Delaporte family
+mixes a Poisson and a negative binomial component.</p>
+</div>
+<div id="comparing-fit-statistics" class="section level2">
+<h2>Comparing fit statistics</h2>
+<p><code>glance()</code> gives one row of fit statistics per model:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>stats <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">names</span>(models), <span class="cf">function</span>(nm) {</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="at">model =</span> nm, <span class="fu">glance</span>(models[[nm]])[, <span class="fu">c</span>(<span class="st">&quot;logLik&quot;</span>, <span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;BIC&quot;</span>, <span class="st">&quot;df&quot;</span>)])</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>}))</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>stats<span class="sc">$</span>dAIC <span class="ot">&lt;-</span> stats<span class="sc">$</span>AIC <span class="sc">-</span> <span class="fu">min</span>(stats<span class="sc">$</span>AIC)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>stats[<span class="fu">order</span>(stats<span class="sc">$</span>AIC), ]</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt;       model    logLik      AIC      BIC df       dAIC</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 3       NB2 -1090.559 2189.118 2210.374  4  0.0000000</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 6        PA -1090.750 2189.500 2210.755  4  0.3815105</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 7 DELAPORTE -1090.152 2190.304 2216.873  5  1.1858377</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 4      PIG1 -1096.941 2201.882 2223.138  4 12.7638096</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 5       GP1 -1097.124 2202.247 2223.503  4 13.1288271</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; 2       NB1 -1097.226 2202.451 2223.707  4 13.3332678</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; 1   Poisson -1110.057 2226.114 2242.056  3 36.9960203</span></span></code></pre></div>
+<p>NB2 has the lowest AIC, but NB2, PA, DELAPORTE are within 2 AIC units
+of each other, a difference too small to choose between them on this
+basis alone. The families whose variance is proportional to the mean
+(NB1, PIG1, GP1) are at least 12.8 AIC units behind the best model: the
+extra variance grows faster than the mean in these data.</p>
+<p>More parameters can also be weakly identified. The Delaporte model’s
+share and shape parameters have large standard errors here:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">summary</span>(models<span class="sc">$</span>DELAPORTE)<span class="sc">$</span>coefficients[<span class="fu">c</span>(<span class="st">&quot;logit(rho)&quot;</span>, <span class="st">&quot;ln(k)&quot;</span>), <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt;               Estimate Std. Error</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; logit(rho)  0.66718601  1.2832912</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; ln(k)      -0.02539732  0.9906043</span></span></code></pre></div>
+<p>The data do not separate the Poisson and negative binomial components
+of the Delaporte distribution; it offers no advantage over NB2.</p>
+</div>
+<div id="which-comparisons-are-valid" class="section level2">
+<h2>Which comparisons are valid</h2>
+<p>For a single model, <code>summary()</code> reports a likelihood-ratio
+test against the Poisson model with the same mean specification, when
+Poisson is a special case (on the boundary of the parameter space for
+NB2, so the p-value uses a 50:50 chi-square mixture):</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">summary</span>(models<span class="sc">$</span>NB2)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; countreg(formula = f, data = washington_roads, family = family, </span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;     offset = &quot;lnlength&quot;, method = &quot;BFGS&quot;)</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; Model: countreg | family: NB2 | optimizer: BFGS</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; Iterations: 37 </span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; Convergence: successful convergence </span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; Coefficients (standard errors: Hessian-based):</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; (Intercept)  -8.8959     0.4465  -19.92  &lt; 2e-16 ***</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; lnaadt        1.1244     0.0514   21.87  &lt; 2e-16 ***</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; speed50      -0.5678     0.1102   -5.15  2.6e-07 ***</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; ln(alpha)    -0.9125     0.2279   -4.00  6.2e-05 ***</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; Offset: lnlength (coefficient fixed at 1)</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; Log-likelihood: -1090.559 | AIC: 2189.118 | BIC: 2210.374 </span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; N: 1501</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; LR test vs Poisson: chi-sq = 38.996 on 1 df, p-value = 2.12e-10 (boundary-corrected)</span></span></code></pre></div>
+<p><code>regCompTest()</code> compares two fitted models. Poisson is
+nested in NB2:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">regCompTest</span>(models<span class="sc">$</span>Poisson, <span class="at">model2 =</span> models<span class="sc">$</span>NB2)<span class="sc">$</span>statistics</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 8 × 3</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;   Statistic                 Model BaseModel</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                     &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; 1 Log-likelihood        -1091.    -1110.   </span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 2 Number of parameters      4         3    </span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 3 AIC                    2189.     2226.   </span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 4 BIC                    2210.     2242.   </span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 5 LR Test Statistic        39.0      NA    </span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 6 LR degrees of freedom     1        NA    </span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 7 LR p-value                0        NA    </span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; 8 McFadden&#39;s Pseudo R^2     0.292     0.279</span></span></code></pre></div>
+<p>NB1 and NB2 are not nested (neither is a special case of the other),
+so no likelihood-ratio p-value is reported, only information
+criteria:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">regCompTest</span>(models<span class="sc">$</span>NB1, <span class="at">model2 =</span> models<span class="sc">$</span>NB2)<span class="sc">$</span>statistics</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; Warning: The models have the same number of parameters, so they are not nested;</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; the LR test is not reported.</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 8 × 3</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;   Statistic                 Model BaseModel</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                     &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 1 Log-likelihood        -1091.    -1097.   </span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 2 Number of parameters      4         4    </span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 3 AIC                    2189.     2202.   </span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 4 BIC                    2210.     2224.   </span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; 5 LR Test Statistic        NA        NA    </span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 6 LR degrees of freedom    NA        NA    </span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 7 LR p-value               NA        NA    </span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 8 McFadden&#39;s Pseudo R^2     0.292     0.288</span></span></code></pre></div>
+<p><code>regCompTable()</code> builds a coefficient table across
+models:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">regCompTable</span>(models[<span class="fu">c</span>(<span class="st">&quot;Poisson&quot;</span>, <span class="st">&quot;NB1&quot;</span>, <span class="st">&quot;NB2&quot;</span>)])</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 9 × 4</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt;   Parameter    Poisson           NB1               NB2              </span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;        &lt;chr&gt;             &lt;chr&gt;             &lt;chr&gt;            </span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; 1 (Intercept)  -9.119 (0.424)*** -8.68 (0.471)***  -8.896 (0.446)***</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 2 lnaadt       1.147 (0.048)***  1.097 (0.054)***  1.124 (0.051)*** </span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 3 speed50      -0.54 (0.096)***  -0.562 (0.107)*** -0.568 (0.11)*** </span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 4 ln(alpha)    ---               -1.308 (0.261)*** -0.913 (0.228)***</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; 5 N Obs.       1501              1501              1501             </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 6 LL           -1110.057         -1097.226         -1090.559        </span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; 7 AIC          2226.114          2202.451          2189.118         </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; 8 BIC          2242.056          2223.707          2210.374         </span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; 9 Pseudo-R-Sq. 0.279             0.288             0.292</span></span></code></pre></div>
+<p>McFadden’s pseudo R-squared compares each model with the same
+baseline, an intercept-only Poisson model, so the values are comparable
+across distributions. A different baseline can be chosen with the
+<code>basemodel</code> and <code>variables</code> arguments of
+<code>regCompTable()</code> and <code>regCompTest()</code>.</p>
+</div>
+<div id="shortcuts-that-mislead" class="section level2">
+<h2>Shortcuts that mislead</h2>
+<p>Three summaries are often used to choose a distribution before
+fitting anything. None is sufficient on its own:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>y <span class="ot">&lt;-</span> washington_roads<span class="sc">$</span>Total_crashes</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>pearson <span class="ot">&lt;-</span> <span class="cf">function</span>(m) {</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="fu">residuals</span>(m, <span class="at">type =</span> <span class="st">&quot;pearson&quot;</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">nobs</span>(m) <span class="sc">-</span> <span class="fu">length</span>(<span class="fu">coef</span>(m)))</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>}</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>expected_zeros <span class="ot">&lt;-</span> <span class="fu">sapply</span>(models[<span class="fu">c</span>(<span class="st">&quot;Poisson&quot;</span>, <span class="st">&quot;NB2&quot;</span>)], <span class="cf">function</span>(m)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">predict</span>(m, <span class="at">type =</span> <span class="st">&quot;prob&quot;</span>, <span class="at">max_count =</span> <span class="dv">0</span>)[, <span class="dv">1</span>]))</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="fu">c</span>(<span class="at">variance_to_mean =</span> <span class="fu">var</span>(y) <span class="sc">/</span> <span class="fu">mean</span>(y),</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  <span class="at">pearson_poisson =</span> <span class="fu">pearson</span>(models<span class="sc">$</span>Poisson),</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>  <span class="at">observed_zeros =</span> <span class="fu">mean</span>(y <span class="sc">==</span> <span class="dv">0</span>),</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>  <span class="at">expected_zeros_poisson =</span> expected_zeros[[<span class="st">&quot;Poisson&quot;</span>]],</span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>  <span class="at">expected_zeros_nb2 =</span> expected_zeros[[<span class="st">&quot;NB2&quot;</span>]])</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt;       variance_to_mean        pearson_poisson         observed_zeros </span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt;              2.1873535              1.3485030              0.7335110 </span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; expected_zeros_poisson     expected_zeros_nb2 </span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt;              0.7212261              0.7378874</span></span></code></pre></div>
+<ul>
+<li><strong>The unconditional variance-to-mean ratio</strong> (2.19)
+mixes the variation explained by the covariates with the variation left
+over. After fitting the covariates the Poisson Pearson dispersion is
+1.35: there is overdispersion, but less than the raw ratio
+suggests.</li>
+<li><strong>A large share of zeros</strong> (73% here) is not evidence
+of a separate zero process: the fitted Poisson model already expects 72%
+zeros. Compare the observed zeros with those expected under the fitted
+model.</li>
+<li><strong>An AIC ranking</strong> tells which of the fitted models is
+closest to the data among those tried. Small differences are not
+decisive, and a model that is best in-sample is not necessarily best at
+predicting new data; a held-out comparison is shown in
+<code>vignette(&quot;diagnosing-count-models&quot;, package = &quot;flexCountReg&quot;)</code>.</li>
+</ul>
+</div>
+<div id="does-the-model-reproduce-the-counts" class="section level2">
+<h2>Does the model reproduce the counts?</h2>
+<p>Information criteria rank models, but they do not show <em>where</em>
+a model fails. A rootogram compares the observed frequency of each count
+with the frequency expected under the fitted model, on a square-root
+scale. Bars hang from the expected curve; a bar that ends above zero
+means the count is over-predicted, one that ends below zero means it is
+under-predicted.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>oldpar <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">rootogram</span>(models<span class="sc">$</span>Poisson, <span class="at">main =</span> <span class="st">&quot;Poisson&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">rootogram</span>(models<span class="sc">$</span>NB2, <span class="at">main =</span> <span class="st">&quot;NB2&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" /></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">par</span>(oldpar)</span></code></pre></div>
+<p>Randomized quantile residuals are approximately standard normal when
+the model is correct, for any count distribution, so a normal Q-Q plot
+is a useful check (the residuals are randomized, so a seed is set):</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>oldpar <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="cf">for</span> (nm <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;Poisson&quot;</span>, <span class="st">&quot;NB2&quot;</span>)) {</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">residuals</span>(models[[nm]], <span class="at">type =</span> <span class="st">&quot;quantile&quot;</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="fu">qqnorm</span>(r, <span class="at">main =</span> nm, <span class="at">pch =</span> <span class="dv">20</span>, <span class="at">col =</span> <span class="st">&quot;grey40&quot;</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>  <span class="fu">abline</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>}</span></code></pre></div>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAqAAAAFQCAMAAABXmDxzAAAArlBMVEUAAAAAADoAAGYAOjoAOmYAOpAAZmYAZrY6AAA6ADo6AGY6OgA6OmY6OpA6ZpA6kLY6kNtmAABmADpmOgBmOjpmZgBmZmZmkJBmkLZmkNtmtrZmtttmtv+QOgCQZgCQkGaQtv+Q27aQ29uQ2/+2ZgC2Zjq225C229u22/+2/7a2///bkDrbkGbbtmbbtpDb25Db27bb2//b/7bb////tmb/25D/27b//7b//9v///8O/89XAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAVLUlEQVR4nO2dDXvktnlFKceqFKdpJTedtumqabt0knrqtKlGK/H//7ESAMGP0RAkXgLEBXjP8+zueMQZiNeHxBcJVg0hwFSpfwFCXFBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg2ooOfK8Ld/nr7/8VLdv6b5lUqjrqov7T/vz9XDkPfd3+nAv/3uRvZpABe0uvs6eZ+CBqMVVEU5FbSqvvu5aS6Pt7JPA7qg9DEWraDqFHotaPWkzgLffW3eHiGyhxVUHcnNt2dzGP+lrXJ+9c+v/Rn0v3/T10ajl8Nm7efv/vOnqvoe4RwASm1Ol1ZQnbey8qF5/93jg97AvJcWbEGVaF/747tV0wh6Hmqj0cvRZkObiobOUZvT5VTQvzy2b/UbUNBZusD+91n9ayqbc1f73L+qTF+bX2y83cvxZurv7//cvSY3af37xzbd6yq+r9ZZxbuYBNYdyuofLWgb3fd/MtuNXo43U5//0lVY5DZtTn9sz5dXgt79a/fj9n3dy08NuqBtHW177qq616/bv6qhTVpNm6emVWCaBiZ8chN1INfV3X987iQp2tY/xAkUXFDd+7GaXdpD2lj47R/MT/+9Gb0cb0ZBl1GCtlXM30zaoN+ezYv2Bxh+4go6NNA/nUHb19/+8BvbXrIveQb1wzaFqrGgXXA4fuYg6Kc2qHn349/6bczLaRuUgi5Qd4NME0G/vajg3lHq9yYPQa978W0l/ve6np+8vOrFU9AF6n6YbtoG1b1SGD+zEPTTOOhPwyDn6OV0HJSCLmAEVSfLiaB3eg5pNLqcmCwENVNE/9L07dFfVLPTXMwwejlsRkGX6VpEl6mgKsn+PygoIQtQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAo1E0LdHhMc/kEPgI6heL9q9dGRVLGHi9iX1XsdjdQI+cV3MM0ocZ9BiWwypBE1TbHiudySOoO05VK1v/FlQ/wMjNyLu2MXxxMZS8vy0H5EEbZpar2HOM2gY6qp6evvta3vgzyTKPL0TOLeRHkfQ0+lkXkTZsVo9UcM8/2HmqRrM0z8B9QyIowh6OtlEY+yYPm++/VoJepl2OotqMlWDl4I8BQl8vBQv6IZAPXh/Vn3Oj782JZ9Bq2oU4z6C7vh1idgSqA9ne940qt4g8zxPp0oFSEEDM+QYtw3anE33/TJbJeWdp/Gzo3snfht0z69LxBCoJdlAfZpiQ3AauXkdJwWVo7PcEGhY8szzdMWNTSiokBuBVv1f+5Njnr2X1byfFFTKp0S7yp2CrqXXs5qTU0FBRXw+5Kurf3cmwzwnp8/ZrSiohHk/KehaBj+dm1FQAfMtJgq6GleIIyioN44uZ0NB17LSTwrqzSc/p0OfFHQVpnpfsaFAUDXddq6qmUlh76/LjGs/r0fm/XfsiHl2vfcVWwoEre9f3x4fmvpB8pt5lwvGJz+vN/DfsQPmaXvvKzb1F1Rd+6XmhC8zdxt5fl1OuGY8LN47drw8Tx5+CgWt2zDPhwm0wzkj1yMS9FB5roqxR1LFP6g7jt6fD1QlKT77eXMfBFX8ofJcd5gPiDpJ1d3Xj5dNeeYTaM91sDPXLUk6SQfKc5g8WvkBDjOtZNXp0/F+ZDLJs+u9r9aTgq7l0+Dn3IaRLliuuvu75lqqWeTp1TvqkAja1kn3r/XMvQehy4XAo9kk2LHlPNUF9aaRmrGgJ4mfEkEvd1/PqlG/ydAMAu25btc7f3f/HVvO8+NF3zT3cv+ar6Cn03WM6/AXVKV1dkQVuNz0XAW7cFOH946tyNMu11Dfv54zve1Y6qdwHFQFepiB5Ss/F7YWjYMu5GnOoI0akcr0DDpU7356bjmD1psmj8EDHeFRva/a4Jo1eVot29ZqloLKmp8acRv0PL8oQ9ByU+NbLUnboO487U8/XnIU1Pop+aywF+9YZy1wuWnxbzbJevEl53na4ifHQZ349I46OFB/haxv1ENBXYyiXdtPpqBTNvpJQV2Msk2VE3ixi/TdI+kXeAa/YvX5wOWmI/K4nab0PI2eG/zkGXQWYd3EM+iIrafPJpqg2V/cMJ738PpdKehAAD8jCZr9xQ0jPz1nESmoZWv3yODdBn3qm01LU3MZX9ww9tPzo75t0DV5Bi92D8L4GecMmvvFDdLqXcEzqEE+uTlFcLHIj2bOo9yLGzYd+/4XiyznGaPYyNje+1Y/Nwjqutwu64sbxLW7RixoUZcvBjp9Nv6C1kMl7bwEPN+LG6yfwlaI56dW5hm62MiE83PDGXSncvem91P4efEZdBtQeYbpHhk4UD9lq5/sJIX1UyLox0uRwyKa7dn671hhedrqPYyfEkHrTUn6lrsrAY59/x0rK8/AforuSdp2w7FnuXuyqXfUIbgnqaQ8Q/spvGlux3J3pNNzp6k5y4o8V1zzBJJncD9FN81tW0XIs9z9sHMf275FcNPccp7zo3VYM3NBu0cGyU1z226X8yx3LwJNHUtumluR56LFCHmGinCCpIov8OKGU7BwBVX8mjyXLAbIM3z1ruA4qOIU6tKG446D9pPvYf2koM3Qed937jgsqfPsT5+B/ZQIauukUqr44fS569xxTwl5xqneFZKB+vvX80Pz9ljIyiIBq3eFYKA++zzDteA/Ixuov6hr5YtYmyl4tqKB+rzzjOmncKD+7Yef9Z8dyo1L0NpdIxqozznP8BFOkAzUP+lLxHINdEzAzpFFMFCfdZ6xeu8WQRtUXfpdP2VcJfXEOPb9dyzrPKP13i2SYab6wXEvR+hyIxKlbhLsWMZ5xq3eFccdB43Usj/SOGjU3lHHYQWNle2BBN1Bz+POxUdr2keaiw9e7HbiV+8K8Rl0223ciQXt9Uw483FFbnnG7r1b5FV8xs83j9nzFO9YXnlG771b5ILmuxJG1LaTeMeyynOf6l0hFzTXlTAidz3FO5ZTnrt0jwxiQXN9vnlfNaWe+bgipzx39HNDL37TxEfCgeVYvaMOcS8+nzxt/b5LYccaB419+myOMA4a/voFF0cS9LSDn+ULulv3yCC5mqnSD0brFwGNW2449piYE13NtCHP/W873tlPf0HPZpnAc3YzH/3ZE2TmoyOvPPfsHhl8Bb3YZ0qeq3x6nY3WM3rtrvHcsbzy3N9PX0H7BQTavmdO1y/udPpsfHcsqzx3mz0a4ylov5DQ+f4XV5W0uKTg3gPL+5w+G98dW5tn4GJFxB+iu4VUUPfU3NmuZ32ZW9iaA8ualXmGLlbCHkMgN5BW8c6LG0Yd0rkbGfYdt9ux5SSs4uEvFklRvSvEnaS3X88vrT5/XkiwGtvOB760k+TKM3yx3iToHhnkw0yOdQaAzqC79d4t4mGmbUsGRs4zlZ7ygXp3l7OPO3UbdL/eu0U4UL9tJj5ynqmqd0Wkqc7FKyB2EfS0v58lTnUm6b1bSp6L37d31FGeoGl675ZyBR3OnpjjdrkUm9bPcgXtO0c7B1uaoMm67x2FCpro9NmUJmhqPUsVNEHnyFKSoIkmjyZIBNUXNtTbHj8Vt9eZ8MAX7Bhqngh+SgS93H09379ufEBa1F5nynrJf8dQ84TwUzRQb5YKRL1NNlXvqEMwUI+ZZ8rR+RGSuzq/6EAxr75JrKfors7FPFM8CjF998ggP4PWgBfYpuu894jPoK48Zx+FKC92gdQx9ojboBuvbojV60yeq7QN6s5z50chglTvCmEvXt2GuE+5HiD4KezFL+a566MQk06+X1HQOGj66l2x7zhojOtrMXrvlmIETd476sh+oB7Lz2IETTd1dEVEQV1LOwQrFqKdNML7prnFAY/A5a4i4dTmNbLrZlfluYegYHqWcQY9IR31eZ9Bsap3Rf6CjsY+EWLNWlCg3rtFPMy08SaacFVSBdF575EOM63IM7qgOA2lAdlAffv3edtAaKAjHuz02QgH6huIPBH9FE11miFjgKnOE8DU5jWCqU6QPNGSNAguFvnRHOrpLxaB6hxZ/C8WwcgTMEqN/Aya+um8kHpuOIOmzROyeldI2qB6Wjj1xSK7LxmyEkEbFCBPkGm4G0iuBw0xVr8xUFQ9RdeDJs8TryU/kOU46Alo5uia/ObiAXuaI3IUFLT1achOUOQwG5Ggtk5K1evETtR/x9LmiZ2mrBe/dSU2r3I/AVy9KwS9+IR5nvAm36+Q3TS3yLk9I+jN5u5VlAqK2zvqEN00l6BYDXya0pvmllDzdubpqEEFPeEf8LKb5hIUq8BPU9QGXV6s2mSu666Qgubgp2DHNi7+LS02Dz9Fgj4uNeptrVXfvwYUFLrz3iMQdDHPKMXCTm5OkVTxi4+j6Gut+iGcoOCdI4ugit/0eA9psb2gAQqPSZxOktXy/TnUShgZNOcN2XSS8ogzUiepn1m+XhJDeptsFs0lzb6dJPFtx5kc7pE6SSHL1eTjZyadJOTJzSkbLhbZ7y7EPJrzBvnFIjt2kvLxM+pcfCBBs+i892QwF59VoPCCZtM76kAXdDRYl0WiMS8WCSEoyoo2qwG/WATvLsMFBIKq4feH5u1xcXQkgKDQlyrexF/Q1XmGKDa3413USXpqLmoSc4d7aPKqjTSCTtJ+eebUO+qQDdS//fCz/hOz3NwaSx2igfo98myA74xzIBuoV7fKxg1UxZhhnMKB+vh5ZlkbKQRtUDWPWT/FrZJOp+x6Rx3+bdA98szWT9EwU/3gmGTfXq6JMb/WkkEwzBQ5T80po8m4CXg3zU39DFvqDoCOg2Y2mjyAKmiOWWowBc309NkIBH17fFKLYcR7ygfOE1BE+AoaPU+FiXRTAanwFVSPJ6vFWqINLOOtoeqFp6Dx82xyuTT5Nr6C1ury71o16OtNF4LPldse61u+Nj2egsbOU5Oxn76C6mfympsUIiwX2HWONnxtevwE9crT1RBwFJtt81PjLeiXLtUIgmbdObL4Crouz7qqnt5++zp/f8hssbn23i0SQU1zKezAsorwqIIu56lWX67NSuEzW80VW2XdAG1kbVC9nPrGmxGvyj2dcrvucw5BG3QxT6OxvjNk7jw7U2yVdwO08Rf0cvf1/VkdxXXQmQ+tZ5NzkBZPQVfladoAH39t/M+gmZ8/BeOgF/3ElLfHsI+hyb9zZPEdB12VZ7+6gFF1fbHZ+wkzk5R3iiPizCR1D6n59FBu123H6q3c9cQRtBhQpjqNshQ0RLlFyRpxZ3xuobH/nbufAIJ6L4qBDYag5WSaXNByojRgCGrOnNmfPpv0gpbmJ4igmV+zOCK1oMWRXtC+905BN5ZbpKTJe/FD752Cbiq3sM6RJbWg3Qu2QbeWa76vhAinpBU0+8tpP5G2DVpEJTQlqaBHzpOCroOChoWCBiahoNWh84wzzFRcnukErbrhpTTlR4PjoIFJJWipgVLQwKQeZioNChoYChqWdOOgpRI2J+a5OoGY8a4pwvlTxI8mBzGUeHlSUN+PJgcxFAqK89HkIIZCQXE+mhzEUCgozkeTgxgKBcX5aHIQQ6GgOB9NDmIoFBTno8lBDIWC4nw0OYihZC0oIXIoKIGGghJoKCiBhoISaCgogYaCEmgoKIGGghJoKCiBhoISaCgogYaCEmh2EPTseJpv8/FSVdX8CsPN2w8zT2pzPSPY9bmlIp2/LQTHyjO+oOpxape53/Hjpf3JuZp9nuX788yjBNU3zn6r43NLRTp/WwgOlmd0QUePTr9B90Tgub1vD+vbPzLrutdz/yNmP7dUpPu3ReBoee7TBl34FecOsUv1NPMYYPf/iPnPLRapgBZUc6A89xH07D7JOx4JPBeo8yHW7h8tFbn02wJwoDz3EPTibLbrA3T+Z7d33BywjsN2IVBHkUu/bXoOledeVbzjsdSX+TZ9rECdRbp/WwgOlOdO46CuXXceYFGqJHeR7gYVBsfJM6ag52F8zDTCb/30fHPn+o+KGvXzn+u+fKHOufHbInDIPKOfQc0vN7t/58r9u898cGFYxBmoq8iF3xaAo+UZv4qv2wbI7OMo3x4XDr65fVsYWHZk4i7S+dtCcLA8d2iD1m31MneMnc1yu4LG+cIU2nygC0W6flsMjpUnLxYh0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdBQUAINBSXQUFACDQUl0FBQAg0FJdDsL+j7s1nMp/ruv55XLtpz+dJ+6sa2w5sX54JE4y+5+UU5U3ieac6gZr3Utfs2u539wceLWtrKvcya3bY4QRUF51mEoN3Cq851UiloT1Z5phX0nx7N2nzDAsDmxfuPf1AP5jFvv7Ub3f/fs91OLbLarenXhaMfxqOoH8xb+q9+m9+3deCX/kv0z2x56l3wxRZXUXCeaQVVzyjr/ugK5VKpPVaxqGX37dt9U0e9odJTKwGb11+Gb2v0IpZ9oMM2pgD7JeqP/WJ9irgUYGjBeaYV9EnXI+aIbdMwS/Fe1N4/2QO5C8n8MUf2+49fTf3TBdqvDHwxuan3R9vYQvpA+y9GXurbi4LzTN4Gbf8ygbQ7bRo93d43/ds2i3Gb6FJVzkCn2+gU+0BHX1yIoQXnCSFoN07SBdrtfdO/3Qdqq562yfPdH4cj/maVNNnmKlD7xeZBvfnX8CXnCSGoPWJvHfHdduMjXv87qpKGRv39q/3O6Ta3jnhLDf9QpGUKzhNB0H6kYtRmGiqWIVAbnG7qXIYqSQ+LfLzc/4/uAJgm0nSbaaD9F/ffnjsF54kgqHnaqDryhl6nHgTp3lYhvdte58fLgzmQq6chi1onWulHnty/tq++TLfpWvI2VPvF+tDHf6zcMgXnCSGoHkfT7Ws7bmeSsm/XV+N2+pEpdXdi0HTNoHZjNfP3e9NmGrZRf9VX43bmlLA4o5cFBedZ1sUiPxUgGxIAeZYlKCkOCkqgoaAEGgpKoKGgBBoKSqChoAQaCkqgoaAEGgpKoKGgBBoKSqChoAQaCkqgoaAEGgpKoKGgBBoKSqChoAQaCkqgoaAEGgpKoKGgBJr/B7MeoVldnH6RAAAAAElFTkSuQmCC" /></p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">par</span>(oldpar)</span></code></pre></div>
+<p>A CURE plot (cumulative residuals against a covariate) checks the
+mean model along that covariate; its bounds assume independent
+residuals:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">cureplot</span>(models<span class="sc">$</span>NB2, <span class="at">indvar =</span> <span class="st">&quot;lnaadt&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" /></p>
+</div>
+<div id="modeling-the-dispersion-and-the-zeros" class="section level2">
+<h2>Modeling the dispersion and the zeros</h2>
+<p>The distribution parameters can depend on covariates. Here the NB2
+dispersion depends on the speed-limit indicator:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>nb2_gen <span class="ot">&lt;-</span> <span class="fu">countreg</span>(f, <span class="at">data =</span> washington_roads, <span class="at">family =</span> <span class="st">&quot;NB2&quot;</span>,</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>                    <span class="at">offset =</span> <span class="st">&quot;lnlength&quot;</span>,</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>                    <span class="at">dis_param_formula_1 =</span> <span class="sc">~</span> speed50, <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="fu">tidy</span>(nb2_gen, <span class="at">conf.int =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 8</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;   term       component estimate std.error statistic   p.value conf.low conf.high</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt;        &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; 1 (Intercep… mean        -8.89     0.449     -19.8  2.18e- 87   -9.77     -8.02 </span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; 2 lnaadt     mean         1.12     0.0516     21.8  3.02e-105    1.02      1.22 </span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; 3 speed50    mean        -0.552    0.120      -4.58 4.62e-  6   -0.788    -0.316</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; 4 ln(alpha)… distribu…   -1.16     0.281      -4.11 3.99e-  5   -1.71     -0.604</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; 5 ln(alpha)… distribu…    1.15     0.456       2.53 1.15e-  2    0.258     2.04</span></span></code></pre></div>
+<p>When there are more zeros than a count distribution allows, a
+zero-inflated or hurdle version of any family can be fitted with
+<code>zero_formula</code>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>zinb <span class="ot">&lt;-</span> <span class="fu">countreg</span>(f, <span class="at">data =</span> washington_roads, <span class="at">family =</span> <span class="st">&quot;NB2&quot;</span>,</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>                 <span class="at">offset =</span> <span class="st">&quot;lnlength&quot;</span>, <span class="at">zero_formula =</span> <span class="sc">~</span> <span class="dv">1</span>, <span class="at">method =</span> <span class="st">&quot;NR&quot;</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>pi_zero <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">plogis</span>(<span class="fu">coef</span>(zinb)[<span class="st">&quot;Zero:(Intercept)&quot;</span>]))</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="fu">c</span>(<span class="at">NB2 =</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(models<span class="sc">$</span>NB2)), <span class="at">ZINB =</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(zinb)),</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="at">zero_probability =</span> pi_zero)</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt;              NB2             ZINB zero_probability </span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt;    -1.090559e+03    -1.090560e+03     1.008008e-04</span></span></code></pre></div>
+<p>The estimated probability of a structural zero is 1e-04 and the
+log-likelihoods differ by 1.2e-03: the zeros are already explained by
+the negative binomial, so the zero-inflated model adds nothing. When an
+estimate is at the boundary of its parameter space like this, its
+standard error is not meaningful, and the likelihood-ratio test of NB2
+against ZINB has a non-standard distribution, so it is not reported.</p>
+</div>
+<div id="using-the-chosen-model" class="section level2">
+<h2>Using the chosen model</h2>
+<p>Predictions have one value per row of new data. Besides the expected
+count, <code>predict()</code> gives the probability of each count and
+confidence or prediction intervals:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>nd <span class="ot">&lt;-</span> washington_roads[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, ]</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="fu">predict</span>(models<span class="sc">$</span>NB2, <span class="at">newdata =</span> nd)</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.7961623 0.7035853 1.1664704</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">predict</span>(models<span class="sc">$</span>NB2, <span class="at">newdata =</span> nd, <span class="at">type =</span> <span class="st">&quot;prob&quot;</span>, <span class="at">max_count =</span> <span class="dv">4</span>), <span class="dv">3</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt;          0     1     2     3     4</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co">#&gt; [1,] 0.501 0.302 0.128 0.046 0.015</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt; [2,] 0.538 0.295 0.113 0.037 0.011</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt; [3,] 0.384 0.305 0.170 0.081 0.036</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="fu">predict</span>(models<span class="sc">$</span>NB2, <span class="at">newdata =</span> nd, <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>, <span class="at">level =</span> <span class="fl">0.9</span>)</span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt;         fit lwr upr</span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="co">#&gt; 1 0.7961623   0   3</span></span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; 2 0.7035853   0   3</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="co">#&gt; 3 1.1664704   0   4</span></span></code></pre></div>
+<p>Marginal effects (or elasticities) on the expected count come from
+<code>margEffTable()</code>:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">margEffTable</span>(models<span class="sc">$</span>NB2)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="co">#&gt; Marginal Effects / Elasticities</span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="co">#&gt; Method: delta </span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt;     term variable_type           effect_metric estimate std_error t_value</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt;   lnaadt    continuous Average marginal effect    0.532     0.037  14.436</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt;  speed50     indicator   Pseudo-elasticity (%)  -43.320     6.246  -6.936</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt;  p_value sig lower_ci upper_ci n_obs successful_bootstraps</span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt;        0 ***    0.460    0.604  1501                    NA</span></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="co">#&gt;        0 ***  -55.562  -31.078  1501                    NA</span></span></code></pre></div>
+</div>
+<div id="next-steps" class="section level2">
+<h2>Next steps</h2>
+<ul>
+<li><code>vignette(&quot;diagnosing-count-models&quot;, package = &quot;flexCountReg&quot;)</code>:
+residuals, rootograms, calibration and held-out comparisons.</li>
+<li><code>vignette(&quot;data-exposure-weights&quot;, package = &quot;flexCountReg&quot;)</code>:
+offsets, weights and analysis samples.</li>
+<li><code>vignette(&quot;inference-prediction-and-comparison&quot;, package = &quot;flexCountReg&quot;)</code>:
+standard errors and the conditions for likelihood-ratio tests.</li>
+<li><code>vignette(&quot;zeros-hurdles-and-sampling&quot;, package = &quot;flexCountReg&quot;)</code>:
+zero-inflated and hurdle models.</li>
+<li><code>vignette(&quot;distribution-parameter-regression&quot;, package = &quot;flexCountReg&quot;)</code>:
+models for the dispersion and shape parameters.</li>
+<li><code>vignette(&quot;finite-mixture-getting-started&quot;, package = &quot;flexCountReg&quot;)</code>
+and
+<code>vignette(&quot;latent-class-regression&quot;, package = &quot;flexCountReg&quot;)</code>:
+when no single family fits, a finite mixture of families (with constant
+or covariate-dependent proportions) is another option. Compare it with
+the single-family fits on the same rows with AIC, BIC and held-out
+scores, not with a likelihood-ratio test.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

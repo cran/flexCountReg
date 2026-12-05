@@ -10,81 +10,163 @@ regCompTest(
   basemodel = "Poisson",
   variables = FALSE,
   print = FALSE,
-  ...
+  ...,
+  model2 = NULL
 )
 }
 \arguments{
 \item{model}{A fitted regression model object.}
 
-\item{data}{An options data frame containing the variables in the model. If
-not supplied, the original data used to estimate the model will be used.}
+\item{data}{An optional data frame containing the variables in the model.
+If not supplied, the original data used to estimate the model will be
+used when available.}
 
 \item{basemodel}{A character string specifying the family of base model to
-compare against (options include the family from \code{\link{countreg}} or
-"Poisson"). Default is "Poisson".}
+compare against (options include the family from
+\code{\link{countreg}} or "Poisson"). Default is "Poisson". It is
+used for the LR test of a single model and, in both workflows, as the
+baseline of McFadden's Pseudo R^2.}
 
 \item{variables}{Logical. If \code{TRUE}, the base model will include the
-same variables as the provided model. If \code{FALSE}, the base model will
-be an intercept-only model. Default is \code{FALSE}.}
+same variables as the provided model. If \code{FALSE}, the base model
+will be an intercept-only model. Default is \code{FALSE}.}
 
 \item{print}{Logical. If \code{TRUE}, a table of the results will be shown.
 If \code{FALSE}, the table of results will not be printed to the console.}
 
 \item{...}{Additional arguments to be passed to the base model fitting
-function - options are any argument from the \code{\link{countreg}}
-function.}
+function. These arguments are used only when a single fitted model is
+supplied and the function needs to estimate the base model.}
+
+\item{model2}{An optional second fitted regression model object. If
+supplied, the function compares \code{model} and \code{model2} directly
+and does not estimate a separate base model.}
 }
 \value{
-A list containing the following components:
-\item{LL}{Log-likelihood of the provided model.}
-\item{LLbase}{Log-likelihood of the base model.}
-\item{LR}{Likelihood Ratio statistic.}
-\item{LRdof}{Degrees of freedom for the Likelihood Ratio test.}
-\item{AIC}{Akaike Information Criterion for the provided model.}
-\item{AICbase}{Akaike Information Criterion for the base model.}
-\item{BIC}{Bayesian Information Criterion for the provided model.}
-\item{BICbase}{Bayesian Information Criterion for the base model.}
-\item{LR_pvalue}{P-value for the Likelihood Ratio test.}
-\item{PseudoR2}{McFadden's Pseudo R^2.}
-\item{statistics}{A tibble format summary of the results.}
-\item{gtTable}{A \link[gt]{gt} table object summarizing the results.}
-\item{latexTable}{Latex code for a table summarizing the results.}
-\item{htmlTable}{HTML table summarizing the results.}
+A list containing the comparison results.
+
+For the single-model workflow, the returned list includes \code{LL},
+\code{LLbase}, \code{LR}, \code{LRdof}, \code{AIC}, \code{AICbase},
+\code{BIC}, \code{BICbase}, \code{LR_pvalue}, \code{PseudoR2},
+\code{statistics}, \code{gtTable}, \code{latexTable}, and \code{htmlTable}.
+
+For the two-model workflow, the returned list includes \code{model1},
+\code{model2}, \code{base_model}, \code{comparison_model},
+\code{base_index}, \code{comparison_index}, \code{LL_base},
+\code{LL_comparison}, \code{LR}, \code{LRdof}, \code{LR_pvalue},
+\code{statistics}, \code{gtTable}, \code{latexTable}, and \code{htmlTable}.
 }
 \description{
-This function compares a given regression model to a base model using the
+This function compares fitted regression model objects using the
 Likelihood Ratio (LR) test, Akaike Information Criterion (AIC), and Bayesian
 Information Criterion (BIC).
 }
 \details{
-The function performs the following steps:
+When only one fitted model is supplied, the function estimates a base model
+on the same rows, offset and weights and compares the fitted model against
+it. When two fitted models are supplied, the function compares them
+directly; the model with fewer parameters is the restricted (base) model of
+the LR test.
+
+The LR test is reported only when the restricted model is nested in the
+larger one with a regular restriction: the same estimator, zero and
+underreporting components and random parameters, the restricted model's
+parameters a subset of the larger model's, and the same family or a
+nested family (Poisson in NB1, NB2, PLN, PIG1, PIG2, PIG, GP1, GP2 and
+COM; NB1 and NB2 in NBP; PL in PLG and PLL). When the restriction puts
+one parameter on the boundary of its space (e.g. Poisson in NB2), the
+p-value uses a 50:50 mixture of chi-square distributions with df - 1 and
+df degrees of freedom (Self and Liang, 1987).
+
+When two fitted models are compared, the larger model may also add a
+constant zero-inflation component (\code{zero_formula = ~ 1},
+\code{zero_type = "inflated"}) to a model without one, e.g. NB2 against
+zero-inflated NB2. The zero-inflation probability 0 is then on the
+boundary, and the same mixture is used (for df = 1,
+\eqn{\tfrac12\chi^2_0 + \tfrac12\chi^2_1}, half the chi-square(1) tail),
+provided everything else is nested with no other boundary restriction.
+No LR test is reported, with the reason, when the zero model has
+covariates (its slopes are not identified when the zero-inflation
+probability is 0; use \code{\link{bootstrap_lrtest}}), when the larger
+model is a hurdle model (not a parameter restriction of the count model;
+compare with AIC/BIC or held-out log scores), or when the comparison also
+restricts a family parameter to its boundary, as Poisson against
+zero-inflated NB2 does (two parameters on the boundary; use
+\code{\link{bootstrap_lrtest}}). The single-model workflow does not
+apply this rule: its base model never has a zero component, and a model
+with one is not tested against it.
+
+Two fitted models must use the same observations,
+outcome, offsets and weights. Otherwise the LR statistic and p-value are
+\code{NA} (\code{LR_type} gives the kind of restriction); AIC and BIC are
+always reported.
+
+The function performs the following steps for the single-model
+workflow:
 \enumerate{
 \item Fits the base model, either a Poisson regression or another specified
 model.
-\item Computes the log-likelihoods of both the provided model and the base
+\item Computes the log-likelihoods of the provided model and the base
 model.
 \item Calculates the AIC and BIC for both models.
-\item Conducts a Likelihood Ratio test to compare the models (if the provided
-model has more parameters than the base model).
-\item Computes McFadden's Pseudo R^2.
+\item Conducts a Likelihood Ratio test to compare the fitted model against
+the estimated base model when the fitted model has more parameters than
+the base model.
+\item Computes McFadden's Pseudo R^2, \eqn{1 - LL/LL_0}, where
+\eqn{LL_0} is the log-likelihood of the base model (by default an
+intercept-only Poisson model, the base count model, so that the pseudo
+R^2 is comparable across models and distributions).
 }
 
-The Likelihood-Ratio test is computed as \deqn{LR = -2 (LL_{base \
-model}-LL_{model})}. The test is chi-squared with degrees of freedom
-\deqn{dof=N_{model \ params}-N_{base \ mode \ params}}.
-The AIC is calculated as \deqn{AIC = -2 \cdot LL + 2 \cdot nparam}, and the
-BIC is calculated as \deqn{BIC = -2 \cdot LL + nparam \cdot \log(n)}.
+For the two-model workflow, the model with fewer parameters is the
+restricted (base) model and the other is the comparison (full) model. The
+models must be fit to the same observations (an error is raised otherwise)
+and should be nested; a warning is given when the restricted model has the
+higher log-likelihood (a sign that the models are not nested or that one
+did not converge), and no LR test is reported when they have the same
+number of parameters. When the restricted model is on the boundary of
+the larger model's parameter space (for example Poisson within NB2, or
+NB2 within zero-inflated NB2 with a constant zero-inflation
+probability), the p-value uses the chi-square mixture described above.
+
+The Likelihood-Ratio test is computed as
+\deqn{LR = 2 (LL_{comparison} - LL_{base})}
+and is chi-squared with degrees of freedom equal to the difference in the
+number of parameters. AIC and BIC are those of \code{AIC()} and
+\code{BIC()}; for panel models, BIC uses the number of panels.
 }
 \examples{
 
-# Comparing the NBP model with the NB2 model
+# Example 1: Compare one fitted model against an estimated Poisson base model
 data("washington_roads")
-washington_roads$AADTover10k <- ifelse(washington_roads$AADT>10000,1,0)
+washington_roads$AADTover10k <- ifelse(washington_roads$AADT > 10000, 1, 0)
 
 nbp.base <- countreg(Total_crashes ~ lnaadt + lnlength + speed50 +
-                    ShouldWidth04 + AADTover10k,
-                    data=washington_roads, family = 'NBP', method = 'NM',
-                    max.iters=3000)
-regCompTest(nbp.base, washington_roads, basemodel="NB2", print=TRUE)
+                     ShouldWidth04 + AADTover10k,
+                     data = washington_roads, family = "NBP", method = "NM",
+                     max.iters = 3000)
 
+regCompTest(nbp.base, data = washington_roads, basemodel = "Poisson",
+            variables = TRUE, print = TRUE)
+
+# Example 2: Compare two fitted models directly
+nb2.base <- countreg(Total_crashes ~ lnaadt + lnlength + speed50 +
+                     ShouldWidth04 + AADTover10k,
+                     data = washington_roads, family = "NB2", method = "NM",
+                     max.iters = 3000)
+
+regCompTest(nbp.base, data = washington_roads, model2 = nb2.base,
+            print = TRUE)
+
+}
+\references{
+Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum
+likelihood estimators and likelihood ratio tests under nonstandard
+conditions. \emph{Journal of the American Statistical Association},
+82(398), 605-610. \doi{10.1080/01621459.1987.10478472}
+}
+\seealso{
+\code{\link{bootstrap_lrtest}} for a parametric bootstrap LR
+test, \code{\link{zero_test}} to check a model's zeros,
+\code{\link{regCompTable}}.
 }

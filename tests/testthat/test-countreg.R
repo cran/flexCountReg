@@ -1,3 +1,7 @@
+# Slow: skipped on CRAN to keep R CMD check short. It runs locally and
+# on GitHub Actions, where NOT_CRAN is true.
+skip_on_cran()
+
 test_that("NB-2 model runs and returns correct output", {
   data("washington_roads")
   washington_roads$AADTover10k <- ifelse(washington_roads$AADT>10000,1,0)
@@ -63,7 +67,7 @@ test_that("Poisson Generalized-Exponential", {
                                      ndraws=5,
                                      method="NM", 
                                      offset = "lnlength",
-                                     dis_param_formula_2 = ~ -1+ AADT10kplus,
+                                     dis_param_formula_1 = ~ AADT10kplus,
                                      max.iters = 200))  # Added iteration limit
   
   expect_s3_class(model, "flexCountReg")
@@ -106,6 +110,7 @@ test_that("Poisson-Lindley", {
 })
 
 test_that("Poisson-Lindley-Gamma", {
+  skip_on_cran()  # slow (stochastic recovery); run on CI and locally
   data("washington_roads")
   washington_roads$AADT10kplus <- ifelse(washington_roads$AADT>10000,1,0)
   model <- countreg(Animal ~ lnaadt + speed50 + AADT10kplus, 

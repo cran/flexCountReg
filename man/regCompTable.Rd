@@ -12,26 +12,30 @@ regCompTable(
   BIC = TRUE,
   RSquare = TRUE,
   tableType = "tibble",
-  digits = 3
+  digits = 3,
+  basemodel = "Poisson",
+  variables = FALSE
 )
 }
 \arguments{
 \item{models}{A named list of fitted flexCountReg model objects. This must
 include 2 or more models.}
 
-\item{coefs}{A logical. The default value `TRUE` indicates that the
+\item{coefs}{A logical. The default value \code{TRUE} indicates that the
 coefficients from the models should be included in the table of
 comparisons.}
 
-\item{AIC}{A logical. The default value `TRUE` indicates that AIC values for
+\item{AIC}{A logical. The default value \code{TRUE} indicates that AIC values for
 the models should be included.}
 
-\item{BIC}{A logical. The default value `TRUE` indicates that BIC values for
+\item{BIC}{A logical. The default value \code{TRUE} indicates that BIC values for
 the models should be included.}
 
-\item{RSquare}{A logical. The default value `TRUE` indicates that the
-McFadden's Pseudo-R-Squared statistic (comparing against a Poisson
-regression model) should be included.}
+\item{RSquare}{A logical. The default value \code{TRUE} indicates that the
+McFadden's Pseudo-R-Squared statistic should be included. By default it
+compares every model against the same intercept-only Poisson model (the
+base count model), so the values are comparable across models; see
+\code{basemodel} and \code{variables}.}
 
 \item{tableType}{The type of table format to return. Options include "tibble"
 for returning the table as a tibble, "gt" for a \link[gt]{gt} table object,
@@ -39,12 +43,20 @@ or "latex" for a latex table. The default is "tibble".}
 
 \item{digits}{An integer value indicating the number of decimals to round the
 table values to.}
+
+\item{basemodel}{the family of the baseline model for McFadden's
+Pseudo-R-Squared: "Poisson" (default) or a family of
+\code{\link{countreg}}.}
+
+\item{variables}{logical; if \code{TRUE}, the baseline model includes the
+mean-model covariates of each model; if \code{FALSE} (default), it is an
+intercept-only model (with the model's offset).}
 }
 \value{
-A table comparing the models supplied to the function in the format 
- specified The table includes coefficients, standard errors, statistical 
- significance, AIC, BIC, and McFadden's Pseudo-R-Squared. Table formats 
- include: "tibble", "gt", and "latex".
+A table comparing the models supplied to the function in the format
+specified The table includes coefficients, standard errors, statistical
+significance, AIC, BIC, and McFadden's Pseudo-R-Squared. Table formats
+include: "tibble", "gt", and "latex".
 }
 \description{
 This function creates tables comparing the flexCountReg package models

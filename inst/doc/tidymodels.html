@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Count models with tidymodels</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Count models with tidymodels</h1>
+
+
+
+<p><a href="https://www.tidymodels.org/">tidymodels</a> is a family of
+packages for building, resampling, tuning and comparing models with one
+interface. flexCountReg plugs into it through <strong>parsnip</strong>:
+<code>count_reg()</code> is a model specification, and every estimator
+of the package is one of its <em>engines</em>. A negative binomial
+regression, a latent-class model and a random-effects model can then
+share the same preprocessing, the same resamples and the same
+metrics.</p>
+<p>This article covers fitting and predicting, recipes and workflows,
+offsets and other special columns, comparing and tuning models, weights,
+panel models, several outcomes, and getting back to the functions of
+flexCountReg.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(parsnip)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(recipes)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(workflows)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">library</span>(workflowsets)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">library</span>(rsample)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="fu">library</span>(tune)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">library</span>(yardstick)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">library</span>(flexCountReg)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;washington_roads&quot;</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>roads <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">as_tibble</span>(washington_roads)</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>roads<span class="sc">$</span>ID <span class="ot">&lt;-</span> <span class="fu">as.character</span>(roads<span class="sc">$</span>ID)</span></code></pre></div>
+<p><code>library(tidymodels)</code> loads all of these except
+flexCountReg at once. The data have three years of crashes on each road
+segment, identified by <code>ID</code>.</p>
+<div id="a-first-model" class="section level2">
+<h2>A first model</h2>
+<p>Choose the distribution with <code>family</code>, the estimator with
+<code>set_engine()</code>, and fit. Arguments of the estimator go into
+<code>set_engine()</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>nb_spec <span class="ot">&lt;-</span> <span class="fu">count_reg</span>(<span class="at">family =</span> <span class="st">&quot;NB2&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">&quot;flexCountReg&quot;</span>, <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>nb_fit <span class="ot">&lt;-</span> <span class="fu">fit</span>(nb_spec, Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength <span class="sc">+</span> speed50,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>              <span class="at">data =</span> roads)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">tidy</span>(nb_fit)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 6</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;   term        component    estimate std.error statistic  p.value</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;chr&gt;           &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 1 (Intercept) mean           -8.77     0.439     -20.0  1.08e-88</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; 2 lnaadt      mean            1.08     0.0518     20.9  3.81e-97</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; 3 lnlength    mean            0.762    0.0694     11.0  4.74e-28</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; 4 speed50     mean           -0.537    0.108      -4.98 6.32e- 7</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; 5 ln(alpha)   distribution   -1.04     0.249      -4.20 2.64e- 5</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">glance</span>(nb_fit)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 10</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;   model    family logLik   AIC   BIC    df  nobs n_groups converged vcov_type</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt; &lt;int&gt;    &lt;int&gt; &lt;lgl&gt;     &lt;chr&gt;    </span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; 1 countreg NB2    -1085. 2180. 2206.     5  1501       NA TRUE      hessian</span></span></code></pre></div>
+<p>Predictions are tibbles with one row per row of
+<code>new_data</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>new_roads <span class="ot">&lt;-</span> roads[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, ]</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">predict</span>(nb_fit, new_roads)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 1</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;   .pred</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 1 0.780</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 2 0.710</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 3 1.04 </span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 4 0.332</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="fu">predict</span>(nb_fit, new_roads, <span class="at">type =</span> <span class="st">&quot;conf_int&quot;</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 2</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;   .pred_lower .pred_upper</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;         &lt;dbl&gt;       &lt;dbl&gt;</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; 1       0.643       0.943</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; 2       0.584       0.859</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; 3       0.847       1.27 </span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; 4       0.260       0.411</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="fu">predict</span>(nb_fit, new_roads, <span class="at">type =</span> <span class="st">&quot;pred_int&quot;</span>, <span class="at">level =</span> <span class="fl">0.9</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 2</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt;   .pred_lower .pred_upper</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt;         &lt;dbl&gt;       &lt;dbl&gt;</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; 1           0           3</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; 2           0           3</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt; 3           0           3</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; 4           0           2</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="fu">augment</span>(nb_fit, new_roads)[, <span class="fu">c</span>(<span class="st">&quot;.pred&quot;</span>, <span class="st">&quot;.resid&quot;</span>, <span class="st">&quot;Total_crashes&quot;</span>)]</span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 3</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt;   .pred .resid Total_crashes</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;  &lt;dbl&gt;         &lt;int&gt;</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt; 1 0.780 -0.780             0</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt; 2 0.710  1.29              2</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt; 3 1.04   0.957             2</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt; 4 0.332 -0.332             0</span></span></code></pre></div>
+<p><code>conf_int</code> is an interval for the expected count,
+<code>pred_int</code> for a future count. All engines have them except
+<code>countreg_fe</code>. Everything else that <code>predict()</code>
+offers is available with <code>type = &quot;raw&quot;</code> and
+<code>opts</code>, such as the probabilities of 0 to 3 crashes.
+<code>counts</code> chooses the counts, so a range such as
+<code>5:8</code> works too; <code>overflow = TRUE</code> (and
+<code>underflow = TRUE</code>) add the probabilities beyond the
+range:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">predict</span>(nb_fit, new_roads, <span class="at">type =</span> <span class="st">&quot;raw&quot;</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>        <span class="at">opts =</span> <span class="fu">list</span>(<span class="at">type =</span> <span class="st">&quot;prob&quot;</span>, <span class="at">counts =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">overflow =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;           0      1       2        3       &gt;3</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; [1,] 0.5020 0.3072 0.12707 0.044160 0.019553</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; [2,] 0.5307 0.3014 0.11571 0.037318 0.014906</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; [3,] 0.4112 0.3138 0.16187 0.070148 0.042947</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; [4,] 0.7307 0.2171 0.04358 0.007352 0.001308</span></span></code></pre></div>
+</div>
+<div id="the-engines" class="section level2">
+<h2>The engines</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">show_engines</span>(<span class="st">&quot;count_reg&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 × 2</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;    engine         mode      </span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;          &lt;chr&gt;     </span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;  1 flexCountReg   regression</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt;  2 countreg_rp    regression</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;  3 countreg_mix   regression</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;  4 countreg_lc    regression</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;  5 countreg_fe    regression</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;  6 countreg_hier  regression</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;  7 countreg_alloc regression</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt;  8 countreg_mv    regression</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;  9 renb           regression</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 10 repois         regression</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; 11 poislind_re    regression</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; 12 negmultinom    regression</span></span></code></pre></div>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Engine</th>
+<th align="left">Estimator</th>
+<th align="left">Typical engine arguments</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>flexCountReg</code></td>
+<td align="left"><code>countreg()</code></td>
+<td align="left"><code>dis_param_formula_1</code>,
+<code>zero_formula</code>, <code>underreport_formula</code>,
+<code>offset</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>countreg_rp</code></td>
+<td align="left"><code>countreg_rp()</code></td>
+<td align="left"><code>rpar_formula</code>, <code>rpardists</code>,
+<code>ndraws</code>, <code>group_var</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>countreg_mix</code></td>
+<td align="left"><code>countreg_mix()</code></td>
+<td align="left"><code>components</code>,
+<code>mixing_formula</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>countreg_lc</code></td>
+<td align="left"><code>countreg_lc()</code></td>
+<td align="left"><code>classes</code>, <code>membership_formula</code>,
+<code>group_var</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>countreg_fe</code></td>
+<td align="left"><code>countreg_fe()</code></td>
+<td align="left"><code>fixef</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>countreg_hier</code></td>
+<td align="left"><code>countreg_hier()</code></td>
+<td align="left"><code>re_dist</code>, <code>fit_engine</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>countreg_alloc</code></td>
+<td align="left"><code>countreg_alloc()</code></td>
+<td align="left"><code>alloc_formula</code>, <code>link</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>countreg_mv</code></td>
+<td align="left"><code>countreg_mv()</code></td>
+<td align="left"><code>copula</code>, <code>rpar_formula</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>renb</code>, <code>repois</code>,
+<code>poislind_re</code></td>
+<td align="left">the function of that name</td>
+<td align="left"><code>group_var</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>negmultinom</code></td>
+<td align="left"><code>negmultinom()</code></td>
+<td align="left"><code>group_var</code></td>
+</tr>
+</tbody>
+</table>
+<p>Two engine arguments belong to the tidymodels interface:</p>
+<ul>
+<li><code>predict_args</code> is a list of arguments for the model’s
+<code>predict()</code> method, used for numeric predictions, for example
+<code>predict_args = list(method = &quot;Exact&quot;)</code> for random
+parameters.</li>
+<li><code>fit_engine</code> is the estimators’ own <code>engine</code>
+argument (the numerical method), because <code>set_engine()</code>
+already has an argument of that name.</li>
+</ul>
+</div>
+<div id="recipes-and-workflows" class="section level2">
+<h2>Recipes and workflows</h2>
+<p>A <strong>workflow</strong> bundles preprocessing with the model.
+Here a recipe centers and scales the numeric predictors and makes
+indicators of a factor; the statistics are estimated on the training
+data only.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>roads<span class="sc">$</span>year <span class="ot">&lt;-</span> <span class="fu">factor</span>(roads<span class="sc">$</span>Year)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>split <span class="ot">&lt;-</span> <span class="fu">group_initial_split</span>(roads, <span class="at">group =</span> ID, <span class="at">prop =</span> <span class="fl">0.75</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>train <span class="ot">&lt;-</span> <span class="fu">training</span>(split)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">testing</span>(split)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>rec <span class="ot">&lt;-</span> <span class="fu">recipe</span>(Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength <span class="sc">+</span> speed50 <span class="sc">+</span> year,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>              <span class="at">data =</span> train) <span class="sc">|&gt;</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="fu">step_normalize</span>(lnaadt, lnlength) <span class="sc">|&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="fu">step_dummy</span>(year)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>nb_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>  <span class="fu">add_recipe</span>(rec) <span class="sc">|&gt;</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>  <span class="fu">add_model</span>(nb_spec)</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>nb_wf_fit <span class="ot">&lt;-</span> <span class="fu">fit</span>(nb_wf, train)</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="fu">tidy</span>(nb_wf_fit)</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; # A tibble: 7 × 6</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt;   term        component    estimate std.error statistic  p.value</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;chr&gt;           &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; 1 (Intercept) mean           -1.12     0.104     -10.8  5.33e-27</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; 2 lnaadt      mean            1.11     0.0605     18.3  1.30e-74</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; 3 lnlength    mean            0.532    0.0536      9.94 2.82e-23</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; 4 speed50     mean           -0.556    0.125      -4.45 8.41e- 6</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt; 5 year_X2017  mean           -0.182    0.124      -1.47 1.42e- 1</span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt; 6 year_X2018  mean           -0.155    0.122      -1.27 2.04e- 1</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co">#&gt; 7 ln(alpha)   distribution   -1.05     0.281      -3.75 1.79e- 4</span></span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a></span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="fu">augment</span>(nb_wf_fit, test) <span class="sc">|&gt;</span></span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a>  <span class="fu">rmse</span>(<span class="at">truth =</span> Total_crashes, <span class="at">estimate =</span> .pred)</span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="co">#&gt;   .metric .estimator .estimate</span></span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;          &lt;dbl&gt;</span></span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co">#&gt; 1 rmse    standard       0.734</span></span></code></pre></div>
+<p>The split keeps all years of a segment on one side
+(<code>group_initial_split()</code>), so the test segments are new to
+the model. A random split of rows would put years of one segment on both
+sides.</p>
+<p>flexCountReg’s own <code>rmse()</code> and <code>mae()</code> take
+two vectors; given a data frame they call the yardstick metric, so
+tidymodels code works whichever package is loaded last. (With yardstick
+loaded last, use <code>flexCountReg::rmse()</code> or
+<code>yardstick::rmse_vec()</code> for two vectors.)</p>
+</div>
+<div id="offsets-and-other-columns-that-are-not-predictors" class="section level2">
+<h2>Offsets and other columns that are not predictors</h2>
+<p>With <code>add_formula()</code> or a recipe, all predictors enter the
+mean model. Count models often need columns with another purpose: an
+exposure, a grouping variable, or a covariate of the dispersion only. A
+workflow passes the model only its predictors and outcomes, so these
+columns must be among the <em>predictors</em> (a recipe’s other roles do
+not reach the model). There are two ways to say what they are.</p>
+<p><strong>Give the model formula</strong> in <code>add_model()</code>.
+The preprocessor says which columns are available and the formula says
+how they are used. All the formula features of the package work here:
+<code>offset()</code>, smooths <code>s(x)</code>, <code>tv()</code>
+terms and random effects.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>wf_offset <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">add_variables</span>(<span class="at">outcomes =</span> Total_crashes,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                <span class="at">predictors =</span> <span class="fu">c</span>(lnaadt, lnlength, speed50)) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="fu">add_model</span>(<span class="fu">count_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>              <span class="fu">set_engine</span>(<span class="st">&quot;flexCountReg&quot;</span>, <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>                         <span class="at">dis_param_formula_1 =</span> <span class="sc">~</span> lnlength),</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>            <span class="at">formula =</span> Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> speed50 <span class="sc">+</span> <span class="fu">offset</span>(lnlength))</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="fu">tidy</span>(<span class="fu">fit</span>(wf_offset, train))[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 4</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt;   term                  component    estimate std.error</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                 &lt;chr&gt;           &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 1 (Intercept)           mean           -8.68     0.510 </span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 2 lnaadt                mean            1.10     0.0591</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 3 speed50               mean           -0.565    0.127 </span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; 4 ln(alpha):(Intercept) distribution   -1.25     0.470 </span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; 5 ln(alpha):lnlength    distribution   -0.372    0.390</span></span></code></pre></div>
+<p>A recipe works too, in place of <code>add_variables()</code>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="fu">add_recipe</span>(rec) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="fu">add_model</span>(nb_spec, <span class="at">formula =</span> Total_crashes <span class="sc">~</span> <span class="fu">s</span>(lnaadt) <span class="sc">+</span> speed50)</span></code></pre></div>
+<p><strong>Name the columns in engine arguments</strong>. Columns named
+in <code>offset</code>, <code>group_var</code>, <code>panel_id</code>,
+<code>cluster</code>, <code>fixef</code>, <code>cre_group</code> or
+<code>time</code> are left out of the mean model when no model formula
+is given. So are the variables of <code>rpar_formula</code> with the
+<code>countreg_rp</code> engine, which are random instead of fixed.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>wf_offset2 <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="fu">add_formula</span>(Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="fu">add_model</span>(<span class="fu">count_reg</span>() <span class="sc">|&gt;</span> <span class="fu">set_engine</span>(<span class="st">&quot;flexCountReg&quot;</span>, <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>                                      <span class="at">offset =</span> <span class="st">&quot;lnlength&quot;</span>))</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="fu">tidy</span>(<span class="fu">fit</span>(wf_offset2, train))[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt;   term        component    estimate std.error</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;chr&gt;           &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; 1 (Intercept) mean           -9.24     0.507 </span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 2 lnaadt      mean            1.15     0.0590</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; 3 ln(alpha)   distribution   -0.840    0.252</span></span></code></pre></div>
+<p>Variables used only in <code>dis_param_formula_1</code>,
+<code>zero_formula</code> and similar formulas are <em>not</em> left
+out, because they often belong in both places; use a model formula for
+those. Do not normalize an offset or make indicators of a grouping
+column in a recipe.</p>
+</div>
+<div id="comparing-models-on-resamples" class="section level2">
+<h2>Comparing models on resamples</h2>
+<p>Cross-validate with whole segments, and compare several engines in a
+workflow set. The panel engines receive the segment as
+<code>group_var</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>folds <span class="ot">&lt;-</span> <span class="fu">group_vfold_cv</span>(train, <span class="at">group =</span> ID, <span class="at">v =</span> <span class="dv">3</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>specs <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">poisson =</span> <span class="fu">count_reg</span>(<span class="at">family =</span> <span class="st">&quot;POISSON&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>    <span class="fu">set_engine</span>(<span class="st">&quot;flexCountReg&quot;</span>, <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>),</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  <span class="at">nb2 =</span> nb_spec,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="at">two_class =</span> <span class="fu">count_reg</span>(<span class="at">family =</span> <span class="st">&quot;POISSON&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>    <span class="fu">set_engine</span>(<span class="st">&quot;countreg_lc&quot;</span>, <span class="at">classes =</span> <span class="dv">2</span>, <span class="at">n_starts =</span> <span class="dv">3</span>, <span class="at">seed =</span> <span class="dv">1</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>               <span class="at">group_var =</span> <span class="st">&quot;ID&quot;</span>),</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  <span class="at">re_poisson =</span> <span class="fu">count_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>    <span class="fu">set_engine</span>(<span class="st">&quot;repois&quot;</span>, <span class="at">group_var =</span> <span class="st">&quot;ID&quot;</span>, <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>))</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">workflow_set</span>(</span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a>  <span class="at">preproc =</span> <span class="fu">list</span>(<span class="at">base =</span> Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength <span class="sc">+</span> speed50 <span class="sc">+</span> ID),</span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a>  <span class="at">models =</span> specs[<span class="fu">c</span>(<span class="st">&quot;two_class&quot;</span>, <span class="st">&quot;re_poisson&quot;</span>)])</span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a>plain <span class="ot">&lt;-</span> <span class="fu">workflow_set</span>(</span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a>  <span class="at">preproc =</span> <span class="fu">list</span>(<span class="at">base =</span> Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength <span class="sc">+</span> speed50),</span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a>  <span class="at">models =</span> specs[<span class="fu">c</span>(<span class="st">&quot;poisson&quot;</span>, <span class="st">&quot;nb2&quot;</span>)])</span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a>res <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(base, plain) <span class="sc">|&gt;</span></span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a>  <span class="fu">workflow_map</span>(<span class="st">&quot;fit_resamples&quot;</span>, <span class="at">resamples =</span> folds,</span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a>               <span class="at">metrics =</span> <span class="fu">metric_set</span>(rmse, mae))</span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a><span class="fu">rank_results</span>(res, <span class="at">rank_metric =</span> <span class="st">&quot;rmse&quot;</span>)[, <span class="fu">c</span>(<span class="st">&quot;wflow_id&quot;</span>, <span class="st">&quot;.metric&quot;</span>, <span class="st">&quot;mean&quot;</span>,</span>
+<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a>                                            <span class="st">&quot;std_err&quot;</span>)]</span>
+<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a><span class="co">#&gt; # A tibble: 8 × 4</span></span>
+<span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a><span class="co">#&gt;   wflow_id        .metric  mean std_err</span></span>
+<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;           &lt;chr&gt;   &lt;dbl&gt;   &lt;dbl&gt;</span></span>
+<span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a><span class="co">#&gt; 1 base_two_class  mae     0.498  0.0294</span></span>
+<span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a><span class="co">#&gt; 2 base_two_class  rmse    0.843  0.0946</span></span>
+<span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a><span class="co">#&gt; 3 base_re_poisson mae     0.498  0.0261</span></span>
+<span id="cb10-32"><a href="#cb10-32" tabindex="-1"></a><span class="co">#&gt; 4 base_re_poisson rmse    0.850  0.0932</span></span>
+<span id="cb10-33"><a href="#cb10-33" tabindex="-1"></a><span class="co">#&gt; 5 base_nb2        mae     0.497  0.0261</span></span>
+<span id="cb10-34"><a href="#cb10-34" tabindex="-1"></a><span class="co">#&gt; 6 base_nb2        rmse    0.851  0.0934</span></span>
+<span id="cb10-35"><a href="#cb10-35" tabindex="-1"></a><span class="co">#&gt; 7 base_poisson    mae     0.497  0.0253</span></span>
+<span id="cb10-36"><a href="#cb10-36" tabindex="-1"></a><span class="co">#&gt; 8 base_poisson    rmse    0.851  0.0919</span></span></code></pre></div>
+<p>RMSE and MAE only look at the expected count, and models with the
+same mean structure are hard to tell apart by them. To compare the
+<em>distributions</em>, score the predicted probabilities.
+<code>fit_resamples_counts()</code> resamples a workflow or
+specification like <code>fit_resamples()</code> and can add the mean log
+probability of the held-out counts (larger is better). See
+<code>vignette(&quot;predictive-validation&quot;, package = &quot;flexCountReg&quot;)</code>
+for scores and calibration.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength <span class="sc">+</span> speed50</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">lapply</span>(specs, fit_resamples_counts, <span class="at">resamples =</span> folds,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>                 <span class="at">formula =</span> f, <span class="at">log_score =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">do.call</span>(rbind, <span class="fu">Map</span>(<span class="cf">function</span>(s, nm) {</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="at">model =</span> nm, s[s<span class="sc">$</span>.metric <span class="sc">==</span> <span class="st">&quot;log_score&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;std_err&quot;</span>)])</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>}, scores, <span class="fu">names</span>(scores)))</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt;                 model    mean std_err</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; poisson       poisson -0.7709 0.04543</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; nb2               nb2 -0.7518 0.04256</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; two_class   two_class -0.7606 0.05090</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; re_poisson re_poisson -0.7510 0.04285</span></span></code></pre></div>
+</div>
+<div id="tuning" class="section level2">
+<h2>Tuning</h2>
+<p>The distribution is a tuning parameter:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>tune_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="fu">add_formula</span>(Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength <span class="sc">+</span> speed50) <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="fu">add_model</span>(<span class="fu">count_reg</span>(<span class="at">family =</span> <span class="fu">tune</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>              <span class="fu">set_engine</span>(<span class="st">&quot;flexCountReg&quot;</span>, <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>))</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>tuned <span class="ot">&lt;-</span> <span class="fu">tune_grid</span>(tune_wf, <span class="at">resamples =</span> folds,</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>                   <span class="at">grid =</span> <span class="fu">data.frame</span>(<span class="at">family =</span> <span class="fu">c</span>(<span class="st">&quot;POISSON&quot;</span>, <span class="st">&quot;NB1&quot;</span>, <span class="st">&quot;NB2&quot;</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>                                                <span class="st">&quot;PL&quot;</span>)),</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>                   <span class="at">metrics =</span> <span class="fu">metric_set</span>(rmse, mae))</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="fu">show_best</span>(tuned, <span class="at">metric =</span> <span class="st">&quot;rmse&quot;</span>)</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 7</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt;   family  .metric .estimator  mean     n std_err .config             </span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;   &lt;chr&gt;      &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt; &lt;chr&gt;               </span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt; 1 NB1     rmse    standard   0.850     3  0.0931 Preprocessor1_Model2</span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt; 2 PL      rmse    standard   0.850     3  0.0937 Preprocessor1_Model4</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt; 3 NB2     rmse    standard   0.851     3  0.0934 Preprocessor1_Model3</span></span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co">#&gt; 4 POISSON rmse    standard   0.851     3  0.0919 Preprocessor1_Model1</span></span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a></span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a>final_wf <span class="ot">&lt;-</span> <span class="fu">finalize_workflow</span>(tune_wf, <span class="fu">select_best</span>(tuned, <span class="at">metric =</span> <span class="st">&quot;rmse&quot;</span>))</span>
+<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a><span class="fu">last_fit</span>(final_wf, split, <span class="at">metrics =</span> <span class="fu">metric_set</span>(rmse, mae)) <span class="sc">|&gt;</span></span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a>  <span class="fu">collect_metrics</span>()</span>
+<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 4</span></span>
+<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a><span class="co">#&gt;   .metric .estimator .estimate .config             </span></span>
+<span id="cb12-24"><a href="#cb12-24" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;          &lt;dbl&gt; &lt;chr&gt;               </span></span>
+<span id="cb12-25"><a href="#cb12-25" tabindex="-1"></a><span class="co">#&gt; 1 rmse    standard       0.726 Preprocessor1_Model1</span></span>
+<span id="cb12-26"><a href="#cb12-26" tabindex="-1"></a><span class="co">#&gt; 2 mae     standard       0.449 Preprocessor1_Model1</span></span></code></pre></div>
+<p>Some engine arguments have tuning parameters too (see
+<code>?count_family</code>): <code>components</code> and
+<code>classes</code>, <code>zero_type</code>, <code>correlated</code>
+and <code>re_dist</code>. Any other argument can be tuned with an
+explicit grid.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>lc_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="fu">add_formula</span>(Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="fu">add_model</span>(<span class="fu">count_reg</span>(<span class="at">family =</span> <span class="st">&quot;POISSON&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>              <span class="fu">set_engine</span>(<span class="st">&quot;countreg_mix&quot;</span>, <span class="at">components =</span> <span class="fu">tune</span>(), <span class="at">n_starts =</span> <span class="dv">2</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>                         <span class="at">seed =</span> <span class="dv">1</span>))</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>hardhat<span class="sc">::</span><span class="fu">extract_parameter_set_dials</span>(lc_wf)</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="fu">tune_grid</span>(lc_wf, folds, <span class="at">grid =</span> <span class="fu">data.frame</span>(<span class="at">components =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>),</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>          <span class="at">metrics =</span> <span class="fu">metric_set</span>(rmse)) <span class="sc">|&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  <span class="fu">collect_metrics</span>()</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 7</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt;   components .metric .estimator  mean     n std_err .config             </span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt;        &lt;int&gt; &lt;chr&gt;   &lt;chr&gt;      &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt; &lt;chr&gt;               </span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; 1          2 rmse    standard   0.839     3  0.0858 Preprocessor1_Model1</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt; 2          3 rmse    standard   0.843     3  0.0895 Preprocessor1_Model2</span></span></code></pre></div>
+<p>Tuning selects for out-of-sample accuracy; the standard errors of the
+selected model do not account for the selection. Some families have no
+dispersion parameter, so a grid that includes <code>&quot;POISSON&quot;</code>
+fails for those rows when <code>dis_param_formula_1</code> is set.</p>
+<p>Use a parallel backend for slow models
+(<code>future::plan(&quot;multisession&quot;)</code> before
+<code>tune_grid()</code>); the workers load flexCountReg themselves.</p>
+</div>
+<div id="case-weights" class="section level2">
+<h2>Case weights</h2>
+<p>Case weights become the estimator’s <code>weights</code>, by default
+frequency weights. parsnip passes the engine only the values of the
+weights, so for importance or sampling weights say so with
+<code>weight_type = &quot;sampling&quot;</code> (<code>flexCountReg</code> and
+<code>countreg_rp</code> engines), which gives robust standard
+errors.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>train_w <span class="ot">&lt;-</span> train</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>train_w<span class="sc">$</span>w <span class="ot">&lt;-</span> hardhat<span class="sc">::</span><span class="fu">frequency_weights</span>(<span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">length.out =</span> <span class="fu">nrow</span>(train)))</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>wf_w <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="fu">add_formula</span>(Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength) <span class="sc">|&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="fu">add_case_weights</span>(w) <span class="sc">|&gt;</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="fu">add_model</span>(nb_spec)</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="fu">tidy</span>(<span class="fu">fit</span>(wf_w, train_w))[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 4</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt;   term        component    estimate std.error</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;chr&gt;           &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt; 1 (Intercept) mean           -9.27     0.416 </span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; 2 lnaadt      mean            1.12     0.0493</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt; 3 lnlength    mean            0.765    0.0646</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt; 4 ln(alpha)   distribution   -1.08     0.245</span></span></code></pre></div>
+</div>
+<div id="panel-and-hierarchical-models" class="section level2">
+<h2>Panel and hierarchical models</h2>
+<p>Random effects of <code>countreg_hier()</code> are written in the
+model formula:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>hier_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="fu">add_variables</span>(<span class="at">outcomes =</span> Total_crashes,</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>                <span class="at">predictors =</span> <span class="fu">c</span>(lnaadt, lnlength, ID)) <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="fu">add_model</span>(<span class="fu">count_reg</span>(<span class="at">family =</span> <span class="st">&quot;NB2&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>              <span class="fu">set_engine</span>(<span class="st">&quot;countreg_hier&quot;</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>                         <span class="at">predict_args =</span> <span class="fu">list</span>(<span class="at">marginal =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>            <span class="at">formula =</span> Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> ID))</span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>hier_fit <span class="ot">&lt;-</span> <span class="fu">fit</span>(hier_wf, train)</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="fu">predict</span>(hier_fit, test[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, ])</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 1</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt;   .pred</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt; 1 1.27 </span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt; 2 1.03 </span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt; 3 0.476</span></span></code></pre></div>
+<p>The test segments are new groups. With <code>marginal = TRUE</code>
+their predictions average over the distribution of the random effect;
+without it they are for a segment whose effect is zero. The choice
+matters for <code>rmse()</code>, so set it in <code>predict_args</code>.
+Likewise, <code>countreg_fe()</code> has no effect for a new group and
+predicts <code>NA</code> unless
+<code>predict_args = list(newgroup = &quot;mean_fe&quot;)</code>.</p>
+<p>A random-parameters model:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>rp_spec <span class="ot">&lt;-</span> <span class="fu">count_reg</span>(<span class="at">family =</span> <span class="st">&quot;NB2&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">&quot;countreg_rp&quot;</span>, <span class="at">rpar_formula =</span> <span class="sc">~</span> <span class="sc">-</span><span class="dv">1</span> <span class="sc">+</span> lnlength,</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>             <span class="at">ndraws =</span> <span class="dv">100</span>, <span class="at">predict_args =</span> <span class="fu">list</span>(<span class="at">method =</span> <span class="st">&quot;Exact&quot;</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>rp_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="fu">add_formula</span>(Total_crashes <span class="sc">~</span> lnaadt <span class="sc">+</span> speed50 <span class="sc">+</span> lnlength) <span class="sc">|&gt;</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  <span class="fu">add_model</span>(rp_spec)</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>rp_fit <span class="ot">&lt;-</span> <span class="fu">fit</span>(rp_wf, train)</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="fu">tidy</span>(rp_fit)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 4</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt;   term            component    estimate std.error</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;           &lt;chr&gt;           &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt; 1 (Intercept)     mean           -8.61     0.502 </span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt; 2 lnaadt          mean            1.07     0.0589</span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co">#&gt; 3 speed50         mean           -0.556    0.125 </span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt; 4 lnlength:Mean   random_mean     0.822    0.101 </span></span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="co">#&gt; 5 lnlength:St.Dev random_scale    0.177    0.160 </span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="co">#&gt; 6 ln(alpha)       distribution   -1.16     0.389</span></span>
+<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a><span class="fu">predict</span>(rp_fit, test[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, ])</span>
+<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 1</span></span>
+<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a><span class="co">#&gt;   .pred</span></span>
+<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;</span></span>
+<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a><span class="co">#&gt; 1 0.800</span></span>
+<span id="cb16-23"><a href="#cb16-23" tabindex="-1"></a><span class="co">#&gt; 2 0.655</span></span>
+<span id="cb16-24"><a href="#cb16-24" tabindex="-1"></a><span class="co">#&gt; 3 0.312</span></span></code></pre></div>
+</div>
+<div id="several-outcomes" class="section level2">
+<h2>Several outcomes</h2>
+<p><code>countreg_mv()</code> and <code>countreg_alloc()</code> model
+several counts. Declare all of them as outcomes and give the model
+formula. There is one prediction column per outcome.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>sev <span class="ot">&lt;-</span> train</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>sev<span class="sc">$</span>injury <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(<span class="fu">nrow</span>(sev), sev<span class="sc">$</span>Total_crashes, <span class="fl">0.35</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>sev<span class="sc">$</span>pdo <span class="ot">&lt;-</span> sev<span class="sc">$</span>Total_crashes <span class="sc">-</span> sev<span class="sc">$</span>injury</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>mv_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>  <span class="fu">add_variables</span>(<span class="at">outcomes =</span> <span class="fu">c</span>(injury, pdo),</span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>                <span class="at">predictors =</span> <span class="fu">c</span>(lnaadt, lnlength)) <span class="sc">|&gt;</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>  <span class="fu">add_model</span>(<span class="fu">count_reg</span>(<span class="at">family =</span> <span class="st">&quot;NB2&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>              <span class="fu">set_engine</span>(<span class="st">&quot;countreg_mv&quot;</span>, <span class="at">copula =</span> <span class="st">&quot;frank&quot;</span>),</span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>            <span class="at">formula =</span> <span class="fu">cbind</span>(injury, pdo) <span class="sc">~</span> lnaadt <span class="sc">+</span> lnlength)</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>mv_fit <span class="ot">&lt;-</span> <span class="fu">fit</span>(mv_wf, sev)</span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="fu">predict</span>(mv_fit, sev[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, ])</span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 2</span></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="co">#&gt;   .pred_injury .pred_pdo</span></span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a><span class="co">#&gt;          &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a><span class="co">#&gt; 1        0.403     0.805</span></span>
+<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a><span class="co">#&gt; 2        0.366     0.730</span></span>
+<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a><span class="co">#&gt; 3        0.542     1.09</span></span></code></pre></div>
+<p>(The severities here are simulated.) Interval predictions have a pair
+of columns per outcome:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">predict</span>(mv_fit, sev[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, ], <span class="at">type =</span> <span class="st">&quot;pred_int&quot;</span>, <span class="at">level =</span> <span class="fl">0.9</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="co">#&gt;   .pred_lower_injury .pred_upper_injury .pred_lower_pdo .pred_upper_pdo</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co">#&gt;                &lt;dbl&gt;              &lt;dbl&gt;           &lt;dbl&gt;           &lt;dbl&gt;</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt; 1                  0                  2               0               3</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt; 2                  0                  2               0               3</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt; 3                  0                  2               0               4</span></span></code></pre></div>
+<p>The resampling functions of tune compute metrics for a single
+outcome. <code>fit_resamples_counts()</code> evaluates all of them:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>mv_folds <span class="ot">&lt;-</span> <span class="fu">group_vfold_cv</span>(sev, <span class="at">group =</span> ID, <span class="at">v =</span> <span class="dv">3</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="fu">fit_resamples_counts</span>(mv_wf, mv_folds, <span class="at">log_score =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 5</span></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt;   outcome .metric     mean     n std_err</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;      &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt;</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt; 1 injury  rmse       0.411     3 0.0122 </span></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co">#&gt; 2 injury  mae        0.218     3 0.00856</span></span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="co">#&gt; 3 injury  log_score -0.374     3 0.0411 </span></span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="co">#&gt; 4 pdo     rmse       0.646     3 0.0303 </span></span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a><span class="co">#&gt; 5 pdo     mae        0.380     3 0.00939</span></span>
+<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a><span class="co">#&gt; 6 pdo     log_score -0.614     3 0.00978</span></span></code></pre></div>
+</div>
+<div id="back-to-flexcountreg" class="section level2">
+<h2>Back to flexCountReg</h2>
+<p><code>extract_fit_engine()</code> returns the flexCountReg model, for
+everything that tidymodels has no interface for: marginal effects, CURE
+plots, rootograms, robust covariances, model tests.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">extract_fit_engine</span>(<span class="fu">fit</span>(wf_offset, train))</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">margEffTable</span>(m)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="co">#&gt; Marginal Effects / Elasticities</span></span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="co">#&gt; Method: delta </span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt;     term variable_type           effect_metric estimate std_error t_value</span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt;   lnaadt    continuous Average marginal effect    0.531     0.044   12.08</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt;  speed50     indicator   Pseudo-elasticity (%)  -43.167     7.195   -6.00</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt;  p_value sig lower_ci upper_ci n_obs successful_bootstraps</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt;        0 ***    0.445    0.617  1125                    NA</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt;        0 ***  -57.268  -29.065  1125                    NA</span></span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="fu">cureplot</span>(m, <span class="at">indvar =</span> <span class="st">&quot;lnaadt&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" /></p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(m, <span class="at">type =</span> <span class="st">&quot;robust&quot;</span>)))[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="co">#&gt; (Intercept)      lnaadt     speed50 </span></span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="co">#&gt;      0.5780      0.0668      0.1370</span></span></code></pre></div>
+<p>Keep in mind:</p>
+<ul>
+<li>Without a model formula the outcome is called <code>..y</code> in
+the extracted model; with one it keeps its name.</li>
+<li>The extracted model sees the <em>preprocessed</em> columns. Marginal
+effects after <code>step_normalize()</code> are per standard
+deviation.</li>
+<li>A workflow removes the outcome from <code>new_data</code>.
+Predictions that use it, such as Empirical Bayes predictions
+(<code>predict(m, newdata, method = &quot;Individual&quot;)</code>) or posterior
+class probabilities, need the extracted model.</li>
+<li><code>keep_data = FALSE</code> (an engine argument of most
+estimators) makes saved models smaller, at the cost of the functions
+that need the training data.</li>
+<li>Load flexCountReg before using a saved workflow: that registers the
+engines.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
